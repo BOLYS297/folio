@@ -1,0 +1,44 @@
+name: Bolystiwa production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bolystiwa-production
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sqlite3, pdo_sqlite, mbstring
+          coverage: none
+      - run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Test Laravel with a temporary SQLite database
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: /tmp/folio.sqlite
+          APP_ENV: testing
+        run: |
+          touch "$DB_DATABASE"
+          export APP_KEY="$(php artisan key:generate --show --no-ansi)"
+          php artisan migrate --seed --force
+          php artisan serve --host=127.0.0.1 --port=8765 >/tmp/folio-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /dev/null
+      - name: Release for the Hostinger deployment service
+        run: echo "Hostinger checks successful runs on main and deploys the current commit." >> "$GITHUB_STEP_SUMMARY"
