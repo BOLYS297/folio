@@ -32,8 +32,27 @@
     <!-- Settings Form -->
     <div class="bento-card rounded-3xl p-6 sm:p-8">
         <h2 class="mb-5 text-lg font-bold text-zinc-900 dark:text-white">Identité & Paramètres du Portfolio</h2>
-        <form method="POST" action="{{ route('admin.settings.update') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form enctype="multipart/form-data" method="POST" action="{{ route('admin.settings.update') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             @csrf
+
+            <label class="block text-sm">Portrait · .jpg,.jpeg,.png,.webp · 2 Mo
+                <input class="mt-2 block w-full text-xs file:rounded-lg file:bg-orange-100 file:p-2 file:text-black" type="file" name="portrait" accept=".jpg,.jpeg,.png,.webp">
+                @if(!empty($settings['portrait']))
+                    <a class="underline" href="{{ $settings['portrait'] }}" target="_blank">Voir le fichier actuel</a>
+                @endif
+            </label>
+
+            <label class="block text-sm">CV · .pdf · 2 Mo
+                <input class="mt-2 block w-full text-xs file:rounded-lg file:bg-orange-100 file:p-2 file:text-black" type="file" name="cv" accept=".pdf">
+                @if(!empty($settings['cv']))
+                    <a class="underline" href="{{ $settings['cv'] }}" target="_blank">Voir le fichier actuel</a>
+                @endif
+            </label>
+
+            <label class="sm:col-span-2">Parcours (français)
+                <textarea name="story" rows="6" class="mt-2 w-full rounded-xl border p-3 text-sm">{{ old('story', $settings['story'] ?? __('portfolio.story', [], 'fr')) }}</textarea>
+            </label>
+
             <div>
                 <label class="mb-1 block font-mono text-xs text-zinc-600 dark:text-zinc-400">Nom / Pseudo</label>
                 <input type="text" name="developer_name" value="{{ old('developer_name', $settings['developer_name'] ?? 'Bolys') }}" required class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 dark:border-white/10 dark:bg-zinc-950 dark:text-white">
@@ -56,7 +75,7 @@
             </div>
             <div>
                 <label class="mb-1 block font-mono text-xs text-zinc-600 dark:text-zinc-400">Années d'expérience</label>
-                <input type="text" name="years_exp" value="{{ old('years_exp', $settings['years_exp'] ?? '5+') }}" required class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 dark:border-white/10 dark:bg-zinc-950 dark:text-white">
+                <input type="text" name="years_exp" value="{{ old('years_exp', $settings['years_exp'] ?? '') }}" class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 dark:border-white/10 dark:bg-zinc-950 dark:text-white">
             </div>
             <div>
                 <label class="mb-1 block font-mono text-xs text-zinc-600 dark:text-zinc-400">GitHub URL</label>

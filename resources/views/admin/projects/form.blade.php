@@ -5,8 +5,16 @@
     <a href="{{ route('admin.projects.index') }}" class="font-mono text-xs text-zinc-500 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-emerald-400">← Retour aux projets</a>
     <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $project->exists ? 'Éditer le projet' : 'Nouveau projet' }}</h1>
 
-    <form method="POST" action="{{ $project->exists ? route('admin.projects.update', $project) : route('admin.projects.store') }}" class="bento-card space-y-4 rounded-3xl p-6 sm:p-8">
+    <form enctype="multipart/form-data" method="POST" action="{{ $project->exists ? route('admin.projects.update', $project) : route('admin.projects.store') }}" class="bento-card space-y-4 rounded-3xl p-6 sm:p-8">
         @csrf
+
+            <label class="block text-sm">Capture du projet · .jpg,.jpeg,.png,.webp · 2 Mo
+                <input class="mt-2 block w-full text-xs file:rounded-lg file:bg-orange-100 file:p-2 file:text-black" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+                @if(!empty($project->image_url))
+                    <a class="underline" href="{{ $project->image_url }}" target="_blank">Voir le fichier actuel</a>
+                @endif
+            </label>
+
         @if($project->exists) @method('PUT') @endif
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

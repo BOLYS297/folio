@@ -20,7 +20,7 @@ class ProjectController extends Controller
 
     public function create(): View
     {
-        return view('admin.projects.form', ['project' => new Project()]);
+        return view('admin.projects.form', ['project' => new Project]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -52,8 +52,9 @@ class ProjectController extends Controller
     private function validatedData(Request $request, ?int $ignoreId = null): array
     {
         $data = $request->validate([
+            'image' => 'nullable|file|image|mimes:jpeg,png,webp|max:2048',
             'title' => ['required', 'string', 'max:160'],
-            'slug' => ['nullable', 'string', 'max:180', 'unique:projects,slug,' . ($ignoreId ?? 'NULL')],
+            'slug' => ['nullable', 'string', 'max:180', 'unique:projects,slug,'.($ignoreId ?? 'NULL')],
             'tagline' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'category' => ['required', 'string', 'max:80'],
@@ -78,8 +79,9 @@ class ProjectController extends Controller
         }
 
         return [
+            ...($request->hasFile('image') ? ['image_url' => '/storage/'.$request->file('image')->store('projects', 'public')] : []),
             'title' => $data['title'],
-            'slug' => !empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($data['title']),
+            'slug' => ! empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($data['title']),
             'tagline' => $data['tagline'],
             'description' => $data['description'],
             'category' => $data['category'],
