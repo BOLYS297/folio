@@ -37,6 +37,10 @@ Route::middleware('auth')
     ->name('admin.')
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::view('/password', 'admin.password')->name('password.edit');
+        Route::put('/password', [AdminAuthController::class, 'updatePassword'])
+            ->middleware('throttle:5,1')->name('password.update');
+
         Route::post('/settings', [AdminDashboardController::class, 'updateSettings'])->name('settings.update');
 
         Route::resource('projects', ProjectController::class)->except(['show']);

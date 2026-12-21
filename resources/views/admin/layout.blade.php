@@ -70,6 +70,7 @@
                         ['route' => 'admin.articles.index', 'label' => 'Articles / Notes'],
                         ['route' => 'admin.skills.index', 'label' => 'Compétences'],
                         ['route' => 'admin.messages.index', 'label' => 'Messages'],
+                        ['route' => 'admin.password.edit', 'label' => 'Mot de passe'],
                     ];
                 @endphp
                 @foreach($navItems as $item)
